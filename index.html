@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Biometric Collector — Nonin WristOx & Polar H10</title>
+  <title>Biometric Research Collector — WristOx & Polar H10</title>
   <style>
     :root {
       --bg: #0d1117;
-      --card: #161b22;
+      --surface: #161b22;
+      --surface-2: #1f2630;
       --border: #30363d;
       --text: #e6edf3;
       --muted: #8b949e;
@@ -17,6 +18,7 @@
       --amber: #d29922;
       --purple: #bc8cff;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -24,78 +26,159 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.4;
+      line-height: 1.45;
     }
-    .container { max-width: 1080px; margin: 0 auto; }
-    header {
+
+    .app { max-width: 1080px; margin: 0 auto; }
+
+    /* Navigation Stepper */
+    .nav-bar {
       display: flex;
-      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+    }
+    .nav-btn {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .nav-btn.active {
+      background: #1f6feb;
+      color: #fff;
+      border-color: #388bfd;
+    }
+
+    /* Pages */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-header {
+      display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-    h1 { font-size: 1.25rem; margin: 0; }
+    .page-title { margin: 0; font-size: 1.3rem; }
+
     .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.78rem;
       padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--surface);
       color: var(--muted);
     }
-    .badge.ok { color: var(--green); border-color: rgba(63,185,80,0.4); }
-    .badge.rec { color: var(--red); border-color: rgba(248,81,73,0.5); font-weight: 600; }
+    .badge.ok { color: var(--green); border-color: rgba(63,185,80,0.45); }
+    .badge.rec { color: var(--red); border-color: rgba(248,81,73,0.55); font-weight: 600; }
+    .badge.info { color: var(--blue); border-color: rgba(88,166,255,0.45); }
 
-    .grid {
+    .banner {
+      background: rgba(210,153,34,0.12);
+      border: 1px solid rgba(210,153,34,0.4);
+      color: #f2cc60;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 14px;
+      margin-bottom: 14px;
     }
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 16px;
     }
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
       gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
-    .card-title { font-weight: 600; font-size: 1rem; }
-    .metrics {
+    .card-title { font-size: 1.05rem; font-weight: 600; }
+
+    /* Page 1 Big Digital Readouts */
+    .digital-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 10px 0;
+      gap: 12px;
     }
-    .metric-box {
-      background: rgba(255,255,255,0.03);
+    .digital-box {
+      background: #090d13;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
+      border-radius: 10px;
+      padding: 18px 14px;
+      text-align: center;
     }
-    .metric-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .metric-val { font-size: 2rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .metric-unit { font-size: 0.85rem; color: var(--muted); font-weight: 400; margin-left: 4px; }
-    .spo2-color { color: var(--blue); }
-    .hr-color { color: var(--red); }
-    .rr-color { color: var(--purple); }
-    .pr-color { color: var(--green); }
+    .digital-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .digital-value {
+      font-size: clamp(2.2rem, 6vw, 3.4rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .digital-unit {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .c-spo2 { color: var(--blue); }
+    .c-nonin-hr { color: var(--green); }
+    .c-polar-hr { color: var(--red); }
+    .c-rr { color: var(--purple); }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sub-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Buttons & Inputs */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button {
       cursor: pointer;
       border: 1px solid var(--border);
       background: #21262d;
       color: var(--text);
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 500;
       touch-action: manipulation;
     }
@@ -103,20 +186,233 @@
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
     button.primary:hover:not(:disabled) { background: #388bfd; }
-    button.danger { background: #da3633; border-color: #f85149; color: #fff; }
     button.success { background: #238636; border-color: #3fb950; color: #fff; }
+    button.success:hover:not(:disabled) { background: #2ea043; }
+    button.danger { background: #da3633; border-color: #f85149; color: #fff; }
+    button.amber { background: #9e6a03; border-color: #d29922; color: #fff; }
+    button.amber:hover:not(:disabled) { background: #bb8009; }
+    button.small { padding: 6px 10px; font-size: 0.82rem; }
 
-    input[type="text"] {
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      max-width: 640px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="datetime-local"] {
+      width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-      flex: 1;
-      min-width: 140px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
     }
-    label.check {
+    input[type="text"]:focus, input[type="datetime-local"]:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    /* Expandable Protocol List */
+    .accordion {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .accordion-trigger {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 11px 12px;
+      text-align: left;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .accordion-trigger:hover { background: rgba(255,255,255,0.04); }
+    .accordion-chevron {
+      color: var(--muted);
+      transition: transform 0.18s ease;
+      font-size: 0.85rem;
+    }
+    .accordion.open .accordion-chevron { transform: rotate(180deg); }
+    .accordion-panel {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .accordion.open .accordion-panel { display: block; }
+    .protocol-empty {
+      padding: 12px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      text-align: center;
+      font-style: italic;
+    }
+    .protocol-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 9px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+    }
+    .protocol-item:hover { background: rgba(88,166,255,0.1); }
+    .protocol-item.selected {
+      background: rgba(31,111,235,0.2);
+      border-color: #388bfd;
+      color: #fff;
+    }
+
+    /* Segmented Toggle (Finger / Ear) */
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .segmented button {
+      border: none;
+      border-radius: 0;
+      padding: 8px 18px;
+      background: transparent;
+      color: var(--muted);
+    }
+    .segmented button.active {
+      background: #1f6feb;
+      color: #fff;
+    }
+
+    /* Page 3 Compact Readouts & Charts */
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .mini-metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+    .mini-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .mini-box .label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+    .mini-box .val { font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .mini-box .unit { font-size: 0.8rem; color: var(--muted); margin-left: 3px; font-weight: 400; }
+
+    canvas {
+      width: 100%;
+      height: 170px;
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+
+    .session-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .session-strip strong { color: var(--text); }
+
+    /* Event List Table */
+    .event-list {
+      max-height: 180px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #090d13;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #21262d; }
+    th { color: var(--muted); font-weight: 600; background: #12171f; position: sticky; top: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { margin: 0; font-size: 1.1rem; }
+    .section-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .disabled-box {
+      opacity: 0.52;
+      pointer-events: none;
+    }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+
+    .log-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      height: 110px;
+      overflow-y: auto;
+      color: var(--muted);
+      white-space: pre-wrap;
+    }
+    .check-label {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -124,179 +420,416 @@
       color: var(--muted);
       cursor: pointer;
     }
-    canvas {
-      width: 100%;
-      height: 150px;
-      background: #090d13;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      display: block;
-      margin-top: 8px;
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 10px;
     }
-    .log-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      background: #090d13;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      height: 130px;
-      overflow-y: auto;
-      color: var(--muted);
-      white-space: pre-wrap;
-    }
-    .banner {
-      background: rgba(210,153,34,0.12);
-      border: 1px solid rgba(210,153,34,0.4);
-      color: #f2cc60;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      margin-bottom: 12px;
-      display: none;
-    }
-    .sub-info { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>Nonin WristOx + Polar H10 Collector</h1>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <span id="bleSupportBadge" class="badge">Checking Web Bluetooth...</span>
-      <span id="recBadge" class="badge">Idle</span>
-    </div>
-  </header>
+<div class="app">
+
+  <!-- Top Step Navigation -->
+  <nav class="nav-bar" aria-label="Pages">
+    <button class="nav-btn active" data-page="page1">1. Sensors</button>
+    <button class="nav-btn" data-page="page2">2. Session Info</button>
+    <button class="nav-btn" data-page="page3">3. Live Stream</button>
+  </nav>
 
   <div id="compatBanner" class="banner"></div>
 
-  <!-- Session & Recording Controls -->
-  <div class="card" style="margin-bottom:12px;">
-    <div class="controls" style="margin-bottom:10px;">
-      <input id="participantId" type="text" placeholder="Participant / Trial ID (e.g. SUB01_T1)" value="SUB01" />
-      <button id="btnRecord" class="success">Start Recording</button>
-      <button id="btnExport" disabled>Download CSV (0 rows)</button>
-      <button id="btnClear" disabled>Clear Data</button>
-      <button id="btnSimulate">Simulate Data</button>
+  <!-- ========================================================= -->
+  <!-- PAGE 1: DIGITAL SENSOR VALUES + TOP-RIGHT SETTINGS BUTTON -->
+  <!-- ========================================================= -->
+  <section id="page1" class="page active">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Sensor Monitor</h1>
+        <span id="bleSupportBadge" class="badge" style="margin-top:6px;">Checking Web Bluetooth...</span>
+      </div>
+      <!-- Top-right Settings button -->
+      <button id="btnOpenSettings" class="primary">⚙ Settings</button>
     </div>
-    <div class="controls">
-      <input id="markerText" type="text" placeholder="Event marker label (e.g. baseline, exercise_start)" />
-      <button id="btnMarker">Add Marker</button>
-      <label class="check"><input id="chkShowAll" type="checkbox" /> Show all BLE devices in scanner</label>
-      <label class="check"><input id="chkRawHex" type="checkbox" /> Log raw Nonin hex</label>
-    </div>
-    <div class="sub-info" id="sessionStats">Elapsed: 00:00 | Samples logged: 0 | Screen Wake Lock: Off</div>
-  </div>
 
-  <!-- Sensor Cards -->
-  <div class="grid">
-    <!-- Nonin WristOx -->
+    <div class="grid-2">
+      <!-- Nonin WristOx Digital Readouts -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Nonin WristOx</span>
+          <div class="btn-row">
+            <span id="p1SiteBadge" class="badge info">Site: Finger</span>
+            <span id="p1NoninBadge" class="badge">Disconnected</span>
+          </div>
+        </div>
+        <div class="digital-grid">
+          <div class="digital-box">
+            <div class="digital-label">SpO2</div>
+            <div id="p1Spo2" class="digital-value c-spo2">--</div>
+            <div class="digital-unit">%</div>
+          </div>
+          <div class="digital-box">
+            <div class="digital-label">Heart Rate</div>
+            <div id="p1NoninHr" class="digital-value c-nonin-hr">--</div>
+            <div class="digital-unit">bpm</div>
+          </div>
+        </div>
+        <div class="sub-meta">
+          <span id="p1NoninMeta">Protocol: —</span>
+          <span id="p1NoninTimeSync">Clock: Not synced</span>
+        </div>
+      </div>
+
+      <!-- Polar H10 Digital Readouts -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Polar H10</span>
+          <span id="p1PolarBadge" class="badge">Disconnected</span>
+        </div>
+        <div class="digital-grid">
+          <div class="digital-box">
+            <div class="digital-label">R-R Interval</div>
+            <div id="p1Rr" class="digital-value c-rr">--</div>
+            <div class="digital-unit">ms</div>
+          </div>
+          <div class="digital-box">
+            <div class="digital-label">Heart Rate</div>
+            <div id="p1PolarHr" class="digital-value c-polar-hr">--</div>
+            <div class="digital-unit">bpm</div>
+          </div>
+        </div>
+        <div class="sub-meta">
+          <span id="p1PolarMeta">Recent R-R: —</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-nav">
+      <span></span>
+      <button class="primary" onclick="goToPage('page2')">Next: Session Info →</button>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 2: EXPERIMENT & SESSION METADATA                     -->
+  <!-- ========================================================= -->
+  <section id="page2" class="page">
+    <div class="page-header">
+      <h1 class="page-title">Session Information</h1>
+    </div>
+
+    <div class="card">
+      <div class="form-grid">
+        <div class="field">
+          <label for="inputExperimenter">Experimenter</label>
+          <input id="inputExperimenter" type="text" placeholder="Enter experimenter name" />
+        </div>
+
+        <div class="field">
+          <label for="inputParticipant">Participant ID</label>
+          <input id="inputParticipant" type="text" placeholder="e.g., P01" />
+        </div>
+
+        <div class="field">
+          <label for="inputDaySession">Day / Session</label>
+          <input id="inputDaySession" type="text" placeholder="e.g., Day 1 - Session 1" />
+        </div>
+
+        <div class="field">
+          <label>Protocol</label>
+          <div id="protocolAccordion" class="accordion">
+            <button type="button" id="protocolToggle" class="accordion-trigger" aria-expanded="false">
+              <span id="protocolSelectedLabel" style="color: var(--muted);">Select Protocol</span>
+              <span class="accordion-chevron">▼</span>
+            </button>
+            <div id="protocolListPanel" class="accordion-panel">
+              <!-- Dynamically rendered from PROTOCOLS array -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-nav">
+      <button onclick="goToPage('page1')">← Back: Sensors</button>
+      <button class="primary" onclick="goToPage('page3')">Next: Live Stream →</button>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- PAGE 3: LIVE STREAM & EVENT MARKING (BUTTON OR F4)        -->
+  <!-- ========================================================= -->
+  <section id="page3" class="page">
+    <div class="page-header">
+      <h1 class="page-title">Live Stream</h1>
+      <div class="btn-row">
+        <span id="recBadge" class="badge">Idle</span>
+        <button id="btnOpenSettingsP3" class="small">⚙ Sensors</button>
+      </div>
+    </div>
+
+    <!-- Active Session Metadata Summary -->
+    <div id="sessionSummaryStrip" class="session-strip"></div>
+
+    <!-- Controls + Event Trigger -->
+    <div class="card" style="margin-bottom:14px;">
+      <div class="btn-row" style="justify-content: space-between;">
+        <div class="btn-row">
+          <button id="btnRecord" class="success">Start Recording</button>
+          <button id="btnEvent" class="amber">★ Record Event (F4)</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnExport" disabled>Download CSV (0 rows)</button>
+          <button id="btnClear" disabled>Clear Data</button>
+        </div>
+      </div>
+      <div id="streamStats" class="hint">Elapsed: 00:00 | Logged rows: 0 | Events: 0 | Screen Wake Lock: Off</div>
+    </div>
+
+    <!-- Live Digital Summary Strip -->
+    <div class="mini-metrics">
+      <div class="mini-box">
+        <div class="label">WristOx SpO2</div>
+        <div class="val c-spo2"><span id="p3Spo2">--</span><span class="unit">%</span></div>
+      </div>
+      <div class="mini-box">
+        <div class="label">WristOx HR</div>
+        <div class="val c-nonin-hr"><span id="p3NoninHr">--</span><span class="unit">bpm</span></div>
+      </div>
+      <div class="mini-box">
+        <div class="label">Polar H10 HR</div>
+        <div class="val c-polar-hr"><span id="p3PolarHr">--</span><span class="unit">bpm</span></div>
+      </div>
+      <div class="mini-box">
+        <div class="label">Polar H10 R-R</div>
+        <div class="val c-rr"><span id="p3Rr">--</span><span class="unit">ms</span></div>
+      </div>
+    </div>
+
+    <!-- Live Charts -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">WristOx Stream (SpO2 & HR)</span>
+          <span id="p3NoninStatus" class="badge">Disconnected</span>
+        </div>
+        <canvas id="chartNonin" width="520" height="170"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Polar H10 Stream (HR & R-R)</span>
+          <span id="p3PolarStatus" class="badge">Disconnected</span>
+        </div>
+        <canvas id="chartPolar" width="520" height="170"></canvas>
+      </div>
+    </div>
+
+    <!-- Recorded Events Table -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">Nonin WristOx2 (BLE)</span>
-        <span id="noninStatus" class="badge">Disconnected</span>
+        <span class="card-title">Recorded Events</span>
+        <span class="hint" style="margin:0;">Tip: Press <strong>F4</strong> or tap <strong>Record Event</strong> to capture exact time immediately.</span>
       </div>
-      <div class="controls">
-        <button id="btnConnectNonin" class="primary">Connect Nonin</button>
+      <div class="event-list">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Event Name</th>
+              <th>Captured Time (Local)</th>
+              <th>Elapsed (s)</th>
+            </tr>
+          </thead>
+          <tbody id="eventTableBody">
+            <tr><td colspan="4" style="color:var(--muted); text-align:center;">No events recorded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer-nav">
+      <button onclick="goToPage('page2')">← Back: Session Info</button>
+      <span></span>
+    </div>
+  </section>
+
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL 1: SETTINGS & SENSOR CONNECTION WINDOW              -->
+<!-- ========================================================= -->
+<div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="settingsTitle" class="modal-title">Sensor Settings & Connection</h2>
+      <button id="btnCloseSettings" class="small">✕ Close</button>
+    </div>
+
+    <!-- Nonin WristOx Section -->
+    <div class="section-box">
+      <div class="card-header" style="margin-bottom:8px;">
+        <span class="card-title">Nonin WristOx (BLE)</span>
+        <span id="modalNoninBadge" class="badge">Disconnected</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnConnectNonin" class="primary">Connect WristOx</button>
         <button id="btnDisconnectNonin" disabled>Disconnect</button>
+        <button id="btnInspectNonin" class="small" disabled title="Log BLE services & characteristics">Inspect GATT</button>
       </div>
-      <div class="metrics">
-        <div class="metric-box">
-          <div class="metric-label">SpO2</div>
-          <div class="metric-val spo2-color"><span id="valSpo2">--</span><span class="metric-unit">%</span></div>
+
+      <!-- Unlocks when WristOx is connected (or in simulation mode) -->
+      <div id="noninConfigBox" class="disabled-box" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+        <div style="font-size:0.86rem; font-weight:600; margin-bottom:8px;">WristOx Configuration</div>
+
+        <!-- Finger or Ear placement -->
+        <div style="margin-bottom:12px;">
+          <div class="hint" style="margin:0 0 6px 0;">Sensor Placement</div>
+          <div class="segmented" role="group" aria-label="WristOx placement">
+            <button type="button" id="btnSiteFinger" class="active">Finger</button>
+            <button type="button" id="btnSiteEar">Ear</button>
+          </div>
         </div>
-        <div class="metric-box">
-          <div class="metric-label">Pulse Rate</div>
-          <div class="metric-val pr-color"><span id="valNoninHr">--</span><span class="metric-unit">bpm</span></div>
+
+        <!-- Date & Time Sync -->
+        <div>
+          <div class="hint" style="margin:0 0 6px 0;">Sensor Date & Time</div>
+          <div class="btn-row" style="margin-bottom:8px;">
+            <input id="noninDateTimeInput" type="datetime-local" step="1" style="flex:1; min-width:200px;" />
+            <button id="btnFillNow" class="small" type="button">Now</button>
+          </div>
+          <div class="btn-row">
+            <button id="btnSyncNoninTime" class="success small" type="button">Set WristOx Date/Time</button>
+            <span id="noninTimeStatus" class="hint" style="margin:0;"></span>
+          </div>
         </div>
       </div>
-      <div class="sub-info" id="noninMeta">Protocol: — | Signal: —</div>
-      <canvas id="chartNonin" width="480" height="150"></canvas>
+      <div id="noninLockHint" class="hint">Connect WristOx to set its Date/Time and choose Finger or Ear.</div>
     </div>
 
-    <!-- Polar H10 -->
-    <div class="card">
-      <div class="card-header">
+    <!-- Polar H10 Section -->
+    <div class="section-box">
+      <div class="card-header" style="margin-bottom:8px;">
         <span class="card-title">Polar H10</span>
-        <span id="polarStatus" class="badge">Disconnected</span>
+        <span id="modalPolarBadge" class="badge">Disconnected</span>
       </div>
-      <div class="controls">
+      <div class="btn-row">
         <button id="btnConnectPolar" class="primary">Connect Polar H10</button>
         <button id="btnDisconnectPolar" disabled>Disconnect</button>
       </div>
-      <div class="metrics">
-        <div class="metric-box">
-          <div class="metric-label">Heart Rate</div>
-          <div class="metric-val hr-color"><span id="valPolarHr">--</span><span class="metric-unit">bpm</span></div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">Last R-R Interval</div>
-          <div class="metric-val rr-color"><span id="valRr">--</span><span class="metric-unit">ms</span></div>
-        </div>
+    </div>
+
+    <!-- Scanner & Test Options -->
+    <div class="section-box">
+      <div class="btn-row" style="justify-content:space-between; margin-bottom:8px;">
+        <button id="btnSimulate" class="small">Simulate Sensors (Test Mode)</button>
+        <button id="btnClearLog" class="small">Clear Log</button>
       </div>
-      <div class="sub-info" id="polarMeta">Recent R-R buffer: —</div>
-      <canvas id="chartPolar" width="480" height="150"></canvas>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <label class="check-label"><input id="chkShowAll" type="checkbox" /> Show all BLE devices</label>
+        <label class="check-label"><input id="chkRawHex" type="checkbox" /> Log raw Nonin hex</label>
+      </div>
+      <div id="logBox" class="log-box"></div>
     </div>
   </div>
+</div>
 
-  <!-- Event & Debug Console -->
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title">Activity & Debug Log</span>
-      <button id="btnClearLog" style="padding:4px 10px; font-size:0.78rem;">Clear Log</button>
+<!-- ========================================================= -->
+<!-- MODAL 2: EVENT NAME PROMPT (TIMESTAMP ALREADY LOCKED IN)  -->
+<!-- ========================================================= -->
+<div id="eventModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <h2 id="eventModalTitle" class="modal-title">Name Event</h2>
+      <button id="btnCancelEventX" class="small">✕</button>
     </div>
-    <div id="logBox" class="log-box"></div>
+
+    <div class="hint" style="margin-top:0; margin-bottom:10px;">
+      Timestamp locked when triggered:<br />
+      <strong id="eventCapturedTimeDisplay" class="mono" style="color:var(--amber); font-size:0.95rem;">--</strong>
+    </div>
+
+    <div id="eventNotRecNotice" class="hint" style="color:#f2cc60; margin-bottom:10px; display:none;">
+      Recording is currently paused — this event will still be saved and included in CSV export.
+    </div>
+
+    <div class="field" style="margin-bottom:14px;">
+      <label for="eventNameInput">Event Name</label>
+      <input id="eventNameInput" type="text" placeholder="e.g., Baseline start, Exercise peak, Recovery" autocomplete="off" />
+    </div>
+
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button id="btnCancelEvent" type="button">Cancel</button>
+      <button id="btnSaveEvent" class="primary" type="button">Save Event</button>
+    </div>
   </div>
 </div>
 
 <script>
 (() => {
-  // ===== Bluetooth GATT UUIDs =====
+  // =========================================================================
+  // PROTOCOLS LIST — Currently empty as requested.
+  // Add protocol names here later, e.g.: ['Protocol A', 'Hypoxia Test']
+  // =========================================================================
+  const PROTOCOLS = [];
+
+  // =========================================================================
+  // BLUETOOTH GATT UUIDs
+  // =========================================================================
   const UUIDS = {
     HEART_RATE_SERVICE: 0x180D,
     HEART_RATE_CHAR: 0x2A37,
     PLX_SERVICE: 0x1822,
     PLX_CONTINUOUS_CHAR: 0x2A5F,
-    PLX_SPOTCHECK_CHAR: 0x2A5E,
-    // Nonin Proprietary BLE Continuous Oximetry Service & Characteristic
+    CURRENT_TIME_SERVICE: 0x1805,
+    CURRENT_TIME_CHAR: 0x2A2B,
+    // Nonin Proprietary Oximetry Service & Characteristics
     NONIN_SERVICE: '46a970e0-0d5f-11e2-8b5e-0002a5d5c51b',
-    NONIN_CONTINUOUS_CHAR: '0aad7ea0-0d60-11e2-8e3c-0002a5d5c51b'
+    NONIN_CONTINUOUS_CHAR: '0aad7ea0-0d60-11e2-8e3c-0002a5d5c51b',
+    NONIN_CONTROL_POINT_CHAR: '1447af80-0d60-11e2-88b6-0002a5d5c51b'
   };
 
-  // ===== App State =====
+  // =========================================================================
+  // APP STATE
+  // =========================================================================
   const state = {
+    activePage: 'page1',
     noninDevice: null,
+    noninServer: null,
+    noninControlChar: null,
     polarDevice: null,
+    simTimer: null,
+    wakeLock: null,
+
+    wristoxSite: 'Finger', // 'Finger' | 'Ear'
+    selectedProtocol: '',
+
     recording: false,
     recStartMs: null,
     rows: [],
-    latest: {
-      noninSpo2: null,
-      noninHr: null,
-      noninStatus: '',
-      polarHr: null,
-      polarRr: null
-    },
+    events: [],
+    pendingEvent: null, // Holds locked timestamp while user types event name
+
     history: {
-      spo2: [],      // last 120 points
+      spo2: [],
       noninHr: [],
       polarHr: [],
       rr: []
-    },
-    simTimer: null,
-    wakeLock: null
+    }
   };
 
-  // ===== DOM Elements =====
   const el = id => document.getElementById(id);
-  const logBox = el('logBox');
 
+  // =========================================================================
+  // LOGGING & COMPATIBILITY
+  // =========================================================================
   function log(msg) {
     const ts = new Date().toTimeString().slice(0, 8);
-    logBox.textContent = `[${ts}] ${msg}\n` + logBox.textContent;
+    const box = el('logBox');
+    box.textContent = `[${ts}] ${msg}\n` + box.textContent;
   }
 
-  // ===== Compatibility Check =====
   if (navigator.bluetooth) {
     el('bleSupportBadge').textContent = 'Web Bluetooth Ready';
     el('bleSupportBadge').classList.add('ok');
@@ -304,43 +837,254 @@
     el('bleSupportBadge').textContent = 'Web Bluetooth Unavailable';
     el('compatBanner').style.display = 'block';
     el('compatBanner').innerHTML =
-      '<strong>Browser notice:</strong> Web Bluetooth is not available here. ' +
-      'Use <b>Chrome / Edge</b> on desktop or Android, or open this URL in <b>Bluefy</b> (App Store) on iOS. ' +
-      'Make sure the page is served over <b>HTTPS</b> (GitHub Pages) or <b>localhost</b>.';
+      '<strong>Browser notice:</strong> Web Bluetooth is unavailable here. ' +
+      'Use <b>Chrome / Edge</b> on desktop or Android, or <b>Bluefy</b> on iPhone/iPad over HTTPS.';
   }
 
-  // ===== Wake Lock (keeps phone screen on during data collection) =====
-  async function requestWakeLock() {
-    if (!('wakeLock' in navigator)) return;
+  // =========================================================================
+  // NAVIGATION (SINGLE-PAGE APP SO BLE CONNECTIONS STAY ALIVE)
+  // =========================================================================
+  function goToPage(pageId) {
+    state.activePage = pageId;
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+    if (pageId === 'page3') {
+      updateSessionSummary();
+      drawNoninChart();
+      drawPolarChart();
+    }
+  }
+  window.goToPage = goToPage;
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => goToPage(btn.dataset.page));
+  });
+
+  // =========================================================================
+  // PAGE 2: EXPANDABLE PROTOCOL LIST & METADATA
+  // =========================================================================
+  function renderProtocols() {
+    const panel = el('protocolListPanel');
+    panel.innerHTML = '';
+
+    if (PROTOCOLS.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'protocol-empty';
+      empty.textContent = 'No protocols added yet.';
+      panel.appendChild(empty);
+      return;
+    }
+
+    PROTOCOLS.forEach(name => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'protocol-item' + (state.selectedProtocol === name ? ' selected' : '');
+      item.textContent = name;
+      item.addEventListener('click', () => {
+        state.selectedProtocol = name;
+        const lbl = el('protocolSelectedLabel');
+        lbl.textContent = name;
+        lbl.style.color = 'var(--text)';
+        el('protocolAccordion').classList.remove('open');
+        el('protocolToggle').setAttribute('aria-expanded', 'false');
+        renderProtocols();
+        updateSessionSummary();
+      });
+      panel.appendChild(item);
+    });
+  }
+
+  el('protocolToggle').addEventListener('click', () => {
+    const acc = el('protocolAccordion');
+    const isOpen = acc.classList.toggle('open');
+    el('protocolToggle').setAttribute('aria-expanded', String(isOpen));
+  });
+
+  function getSessionInfo() {
+    return {
+      experimenter: el('inputExperimenter').value.trim(),
+      participantId: el('inputParticipant').value.trim(),
+      daySession: el('inputDaySession').value.trim(),
+      protocol: state.selectedProtocol
+    };
+  }
+
+  function updateSessionSummary() {
+    const info = getSessionInfo();
+    el('sessionSummaryStrip').innerHTML = `
+      <span>Experimenter: <strong>${escapeHtml(info.experimenter || '—')}</strong></span>
+      <span>Participant: <strong>${escapeHtml(info.participantId || '—')}</strong></span>
+      <span>Day/Session: <strong>${escapeHtml(info.daySession || '—')}</strong></span>
+      <span>Protocol: <strong>${escapeHtml(info.protocol || '—')}</strong></span>
+      <span>WristOx Site: <strong>${escapeHtml(state.wristoxSite)}</strong></span>
+    `;
+  }
+
+  ['inputExperimenter', 'inputParticipant', 'inputDaySession'].forEach(id => {
+    el(id).addEventListener('input', updateSessionSummary);
+  });
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+  }
+
+  // =========================================================================
+  // SETTINGS MODAL & WRISTOX CONFIG (DATE/TIME + FINGER/EAR)
+  // =========================================================================
+  function openSettings() {
+    fillDateTimeNow();
+    el('settingsModal').classList.add('open');
+  }
+  function closeSettings() {
+    el('settingsModal').classList.remove('open');
+  }
+
+  el('btnOpenSettings').addEventListener('click', openSettings);
+  el('btnOpenSettingsP3').addEventListener('click', openSettings);
+  el('btnCloseSettings').addEventListener('click', closeSettings);
+  el('settingsModal').addEventListener('click', e => {
+    if (e.target === el('settingsModal')) closeSettings();
+  });
+
+  function setWristOxConfigEnabled(enabled) {
+    el('noninConfigBox').classList.toggle('disabled-box', !enabled);
+    el('noninLockHint').style.display = enabled ? 'none' : 'block';
+    if (enabled) fillDateTimeNow();
+  }
+
+  function setWristOxSite(site) {
+    state.wristoxSite = site;
+    el('btnSiteFinger').classList.toggle('active', site === 'Finger');
+    el('btnSiteEar').classList.toggle('active', site === 'Ear');
+    el('p1SiteBadge').textContent = `Site: ${site}`;
+    updateSessionSummary();
+    log(`WristOx sensor placement set to: ${site}`);
+  }
+
+  el('btnSiteFinger').addEventListener('click', () => setWristOxSite('Finger'));
+  el('btnSiteEar').addEventListener('click', () => setWristOxSite('Ear'));
+
+  function formatDateTimeLocal(date) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  }
+
+  function fillDateTimeNow() {
+    el('noninDateTimeInput').value = formatDateTimeLocal(new Date());
+  }
+  el('btnFillNow').addEventListener('click', fillDateTimeNow);
+
+  async function syncNoninDateTime() {
+    const rawVal = el('noninDateTimeInput').value;
+    const dt = rawVal ? new Date(rawVal) : new Date();
+    if (Number.isNaN(dt.getTime())) {
+      el('noninTimeStatus').textContent = 'Invalid date/time.';
+      return;
+    }
+
+    const displayStr = dt.toLocaleString();
+
+    // If running in Simulator mode without real hardware
+    if (!state.noninServer && state.simTimer) {
+      el('noninTimeStatus').textContent = `Simulated sync: ${displayStr}`;
+      el('p1NoninTimeSync').textContent = `Clock: Synced (${dt.toTimeString().slice(0, 8)})`;
+      log(`[Simulator] WristOx clock set to ${displayStr}`);
+      return;
+    }
+
+    if (!state.noninServer || !state.noninServer.connected) {
+      el('noninTimeStatus').textContent = 'WristOx is not connected.';
+      return;
+    }
+
+    el('noninTimeStatus').textContent = 'Syncing...';
+    const yy = dt.getFullYear() % 100;
+    const month = dt.getMonth() + 1;
+    const day = dt.getDate();
+    const hour = dt.getHours();
+    const min = dt.getMinutes();
+    const sec = dt.getSeconds();
+
+    // Attempt 1: Nonin Proprietary Control Point (0x63 Set Date/Time)
     try {
-      state.wakeLock = await navigator.wakeLock.request('screen');
-      state.wakeLock.addEventListener('release', () => updateStats());
-      updateStats();
+      const noninService = await state.noninServer.getPrimaryService(UUIDS.NONIN_SERVICE);
+      const cpChar = await noninService.getCharacteristic(UUIDS.NONIN_CONTROL_POINT_CHAR);
+
+      // Listen once for ACK/response bytes
+      try {
+        await cpChar.startNotifications();
+        cpChar.oncharacteristicvaluechanged = e => {
+          const hex = bufferToHex(e.target.value);
+          log(`WristOx Control Point response: ${hex}`);
+        };
+      } catch { /* some firmwares use write-only without notify */ }
+
+      const cmd = new Uint8Array([0x63, yy, month, day, hour, min, sec]);
+      if (cpChar.writeValueWithResponse) {
+        await cpChar.writeValueWithResponse(cmd);
+      } else {
+        await cpChar.writeValue(cmd);
+      }
+
+      el('noninTimeStatus').textContent = `Sent to WristOx: ${displayStr}`;
+      el('p1NoninTimeSync').textContent = `Clock: Synced (${dt.toTimeString().slice(0, 8)})`;
+      log(`Sent Set Date/Time (Control Point 0x63): ${bufferToHex(new DataView(cmd.buffer))}`);
+      return;
+    } catch (cpErr) {
+      log(`Nonin Control Point time sync unavailable (${cpErr.message}); trying standard Current Time Service...`);
+    }
+
+    // Attempt 2: Bluetooth SIG Current Time Service (0x1805 / 0x2A2B)
+    try {
+      const cts = await state.noninServer.getPrimaryService(UUIDS.CURRENT_TIME_SERVICE);
+      const ctChar = await cts.getCharacteristic(UUIDS.CURRENT_TIME_CHAR);
+      const buf = new ArrayBuffer(10);
+      const dv = new DataView(buf);
+      dv.setUint16(0, dt.getFullYear(), true);
+      dv.setUint8(2, month);
+      dv.setUint8(3, day);
+      dv.setUint8(4, hour);
+      dv.setUint8(5, min);
+      dv.setUint8(6, sec);
+      const jsDow = dt.getDay(); // 0=Sun..6=Sat -> BT SIG: 1=Mon..7=Sun
+      dv.setUint8(7, jsDow === 0 ? 7 : jsDow);
+      dv.setUint8(8, 0); // fractions256
+      dv.setUint8(9, 1); // manual time update
+
+      await ctChar.writeValue(buf);
+      el('noninTimeStatus').textContent = `Synced via CTS: ${displayStr}`;
+      el('p1NoninTimeSync').textContent = `Clock: Synced (${dt.toTimeString().slice(0, 8)})`;
+      log(`Synced WristOx via Current Time Service (0x1805): ${displayStr}`);
+    } catch (ctsErr) {
+      el('noninTimeStatus').textContent = 'Sync failed (check log)';
+      log(`Date/Time sync failed: ${ctsErr.message}. Click "Inspect GATT" to see supported characteristics.`);
+    }
+  }
+
+  el('btnSyncNoninTime').addEventListener('click', syncNoninDateTime);
+
+  // Diagnostic: Inspect all GATT services & characteristics on connected Nonin
+  el('btnInspectNonin').addEventListener('click', async () => {
+    if (!state.noninServer || !state.noninServer.connected) return;
+    try {
+      const services = await state.noninServer.getPrimaryServices();
+      log(`--- WristOx GATT Services (${services.length}) ---`);
+      for (const s of services) {
+        log(`Service: ${s.uuid}`);
+        const chars = await s.getCharacteristics();
+        for (const c of chars) {
+          const props = Object.keys(c.properties).filter(k => c.properties[k]).join(',');
+          log(`  Char: ${c.uuid} [${props}]`);
+        }
+      }
     } catch (err) {
-      log(`Wake Lock skipped: ${err.message}`);
+      log(`GATT inspect error: ${err.message}`);
     }
-  }
-  async function releaseWakeLock() {
-    if (state.wakeLock) {
-      try { await state.wakeLock.release(); } catch {}
-      state.wakeLock = null;
-      updateStats();
-    }
-  }
+  });
 
-  // ===== IEEE-11073 16-bit SFLOAT Parser (for standard PLX 0x2A5F) =====
-  function parseSFloat16(raw) {
-    let mantissa = raw & 0x0FFF;
-    let exponent = (raw >> 12) & 0x0F;
-    if (exponent >= 0x08) exponent -= 0x10;
-    if (mantissa >= 0x0800) mantissa -= 0x1000;
-    // Special NaN / NRes / Infinity markers
-    if (exponent === 0 && (mantissa === 0x07FF || mantissa === -0x0800 || mantissa === 0x07FE || mantissa === -0x07FE || mantissa === -0x07FF)) {
-      return null;
-    }
-    return Number((mantissa * Math.pow(10, exponent)).toFixed(2));
-  }
-
+  // =========================================================================
+  // PARSERS
+  // =========================================================================
   function bufferToHex(dataView) {
     const out = [];
     for (let i = 0; i < dataView.byteLength; i++) {
@@ -349,43 +1093,21 @@
     return out.join(' ');
   }
 
-  // ===== Polar H10 Parser (0x2A37) =====
-  function parsePolarHR(dataView) {
-    const flags = dataView.getUint8(0);
-    const is16BitHr = (flags & 0x01) !== 0;
-    const hasEnergy = (flags & 0x08) !== 0;
-    const hasRR = (flags & 0x10) !== 0;
-
-    let offset = 1;
-    let hr;
-    if (is16BitHr) {
-      hr = dataView.getUint16(offset, true);
-      offset += 2;
-    } else {
-      hr = dataView.getUint8(offset);
-      offset += 1;
+  function parseSFloat16(raw) {
+    let mantissa = raw & 0x0FFF;
+    let exponent = (raw >> 12) & 0x0F;
+    if (exponent >= 0x08) exponent -= 0x10;
+    if (mantissa >= 0x0800) mantissa -= 0x1000;
+    if (exponent === 0 && (mantissa === 0x07FF || mantissa === -0x0800 || mantissa === 0x07FE || mantissa === -0x07FE || mantissa === -0x07FF)) {
+      return null;
     }
-
-    if (hasEnergy) offset += 2;
-
-    const rrList = [];
-    if (hasRR) {
-      while (offset + 1 < dataView.byteLength) {
-        const rawRR = dataView.getUint16(offset, true);
-        const rrMs = Number(((rawRR / 1024) * 1000).toFixed(2));
-        rrList.push(rrMs);
-        offset += 2;
-      }
-    }
-    return { hr, rrList };
+    return Number((mantissa * Math.pow(10, exponent)).toFixed(2));
   }
 
-  // ===== Nonin Parsers =====
-  function parseStandardPLX(dataView) {
-    // Byte 0: Flags | Bytes 1-2: SpO2 (SFLOAT) | Bytes 3-4: Pulse Rate (SFLOAT)
-    if (dataView.byteLength < 5) return null;
-    const spo2 = parseSFloat16(dataView.getUint16(1, true));
-    const pr = parseSFloat16(dataView.getUint16(3, true));
+  function parseStandardPLX(dv) {
+    if (dv.byteLength < 5) return null;
+    const spo2 = parseSFloat16(dv.getUint16(1, true));
+    const pr = parseSFloat16(dv.getUint16(3, true));
     return {
       spo2: (spo2 !== null && spo2 > 0 && spo2 <= 100) ? spo2 : null,
       pr: (pr !== null && pr > 0 && pr < 350) ? pr : null,
@@ -393,103 +1115,71 @@
     };
   }
 
-  function parseNoninProprietary(dataView) {
-    // Nonin 10-byte Continuous Oximetry packet:
-    // [0]=Length(10), [1]=Status, [2]=Batt(0.1V), [3..4]=PAI(0.01%), [5..6]=Counter, [7]=SpO2, [8..9]=PR (big-endian)
-    if (dataView.byteLength < 10) return null;
-    const statusByte = dataView.getUint8(1);
-    const battV = (dataView.getUint8(2) * 0.1).toFixed(1);
-    const pai = (dataView.getUint16(3, false) * 0.01).toFixed(2);
-    const rawSpo2 = dataView.getUint8(7);
-    const rawPr = dataView.getUint16(8, false);
+  function parseNoninProprietary(dv) {
+    if (dv.byteLength < 10) return null;
+    const statusByte = dv.getUint8(1);
+    const battV = (dv.getUint8(2) * 0.1).toFixed(1);
+    const pai = (dv.getUint16(3, false) * 0.01).toFixed(2);
+    const rawSpo2 = dv.getUint8(7);
+    const rawPr = dv.getUint16(8, false);
 
     const spo2 = (rawSpo2 === 127 || rawSpo2 === 0 || rawSpo2 > 100) ? null : rawSpo2;
     const pr = (rawPr === 511 || rawPr === 0 || rawPr > 350) ? null : rawPr;
     const lowPerf = (statusByte & 0x08) ? 'LOW_PERF' : 'OK';
     const sensorFault = (statusByte & 0x20) ? 'SENSOR_FAULT' : lowPerf;
-
-    return {
-      spo2,
-      pr,
-      status: `${sensorFault}|PAI:${pai}%|Batt:${battV}V`
-    };
+    return { spo2, pr, status: `${sensorFault}|PAI:${pai}%|Batt:${battV}V` };
   }
 
-  // ===== Data Ingestion & Logging =====
-  function pushHistory(arr, val, maxLen = 120) {
-    if (val === null || Number.isNaN(val)) return;
-    arr.push(val);
-    if (arr.length > maxLen) arr.shift();
-  }
+  function parsePolarHR(dv) {
+    const flags = dv.getUint8(0);
+    const is16Bit = (flags & 0x01) !== 0;
+    const hasEnergy = (flags & 0x08) !== 0;
+    const hasRR = (flags & 0x10) !== 0;
 
-  function appendRow(source, overrides = {}) {
-    if (!state.recording) return;
-    const now = Date.now();
-    const elapsedSec = ((now - state.recStartMs) / 1000).toFixed(3);
-    state.rows.push({
-      iso_utc: new Date(now).toISOString(),
-      unix_ms: now,
-      elapsed_s: elapsedSec,
-      participant_id: el('participantId').value.trim() || 'UNSPECIFIED',
-      source,
-      nonin_spo2_pct: overrides.spo2 ?? '',
-      nonin_pr_bpm: overrides.noninHr ?? '',
-      nonin_status: overrides.noninStatus ?? '',
-      polar_hr_bpm: overrides.polarHr ?? '',
-      polar_rr_ms: overrides.polarRr ?? '',
-      event_marker: overrides.marker ?? ''
-    });
-    updateStats();
-  }
+    let offset = 1;
+    const hr = is16Bit ? dv.getUint16(offset, true) : dv.getUint8(offset);
+    offset += is16Bit ? 2 : 1;
+    if (hasEnergy) offset += 2;
 
-  function handleNoninReading(parsed, protocolLabel) {
-    state.latest.noninSpo2 = parsed.spo2;
-    state.latest.noninHr = parsed.pr;
-    state.latest.noninStatus = parsed.status;
-
-    el('valSpo2').textContent = parsed.spo2 !== null ? parsed.spo2 : '--';
-    el('valNoninHr').textContent = parsed.pr !== null ? parsed.pr : '--';
-    el('noninMeta').textContent = `Protocol: ${protocolLabel} | Status: ${parsed.status}`;
-
-    pushHistory(state.history.spo2, parsed.spo2);
-    pushHistory(state.history.noninHr, parsed.pr);
-    drawNoninChart();
-
-    appendRow('nonin', {
-      spo2: parsed.spo2 ?? '',
-      noninHr: parsed.pr ?? '',
-      noninStatus: parsed.status
-    });
-  }
-
-  function handlePolarReading({ hr, rrList }) {
-    state.latest.polarHr = hr;
-    el('valPolarHr').textContent = hr ?? '--';
-    pushHistory(state.history.polarHr, hr);
-
-    if (rrList.length > 0) {
-      state.latest.polarRr = rrList[rrList.length - 1];
-      el('valRr').textContent = state.latest.polarRr.toFixed(1);
-      el('polarMeta').textContent = `Packet R-R (${rrList.length}): ${rrList.map(v => v.toFixed(0) + 'ms').join(', ')}`;
-
-      // Log each beat-to-beat R-R interval on its own row so zero beats are lost
-      rrList.forEach(rrMs => {
-        pushHistory(state.history.rr, rrMs);
-        appendRow('polar', { polarHr: hr, polarRr: rrMs });
-      });
-    } else {
-      appendRow('polar', { polarHr: hr, polarRr: '' });
+    const rrList = [];
+    if (hasRR) {
+      while (offset + 1 < dv.byteLength) {
+        const rawRR = dv.getUint16(offset, true);
+        rrList.push(Number(((rawRR / 1024) * 1000).toFixed(2)));
+        offset += 2;
+      }
     }
-    drawPolarChart();
+    return { hr, rrList };
   }
 
-  // ===== BLE Connection: Nonin WristOx2 =====
+  // =========================================================================
+  // BLE CONNECTIONS
+  // =========================================================================
+  function updateNoninBadges(connected, label = 'Disconnected') {
+    ['p1NoninBadge', 'p3NoninStatus', 'modalNoninBadge'].forEach(id => {
+      el(id).textContent = label;
+      el(id).classList.toggle('ok', connected);
+    });
+    el('btnDisconnectNonin').disabled = !connected;
+    el('btnInspectNonin').disabled = !connected;
+    setWristOxConfigEnabled(connected || Boolean(state.simTimer));
+  }
+
+  function updatePolarBadges(connected, label = 'Disconnected') {
+    ['p1PolarBadge', 'p3PolarStatus', 'modalPolarBadge'].forEach(id => {
+      el(id).textContent = label;
+      el(id).classList.toggle('ok', connected);
+    });
+    el('btnDisconnectPolar').disabled = !connected;
+  }
+
   async function connectNonin() {
     if (!navigator.bluetooth) return;
     try {
       const showAll = el('chkShowAll').checked;
+      const optionalServices = [UUIDS.PLX_SERVICE, UUIDS.NONIN_SERVICE, UUIDS.CURRENT_TIME_SERVICE];
       const options = showAll
-        ? { acceptAllDevices: true, optionalServices: [UUIDS.PLX_SERVICE, UUIDS.NONIN_SERVICE] }
+        ? { acceptAllDevices: true, optionalServices }
         : {
             filters: [
               { services: [UUIDS.PLX_SERVICE] },
@@ -497,59 +1187,53 @@
               { namePrefix: 'Nonin' },
               { namePrefix: '3150' }
             ],
-            optionalServices: [UUIDS.PLX_SERVICE, UUIDS.NONIN_SERVICE]
+            optionalServices
           };
 
-      log('Scanning for Nonin WristOx2 BLE...');
+      log('Scanning for Nonin WristOx BLE...');
       const device = await navigator.bluetooth.requestDevice(options);
       state.noninDevice = device;
 
       device.addEventListener('gattserverdisconnected', () => {
-        el('noninStatus').textContent = 'Disconnected';
-        el('noninStatus').classList.remove('ok');
-        el('btnDisconnectNonin').disabled = true;
-        log('Nonin disconnected.');
+        state.noninServer = null;
+        updateNoninBadges(false, 'Disconnected');
+        log('Nonin WristOx disconnected.');
       });
 
       const server = await device.gatt.connect();
-      let connectedProtocol = null;
+      state.noninServer = server;
+      let protoLabel = '';
 
-      // 1) Try Standard Bluetooth SIG PLX Service (0x1822)
       try {
         const plxService = await server.getPrimaryService(UUIDS.PLX_SERVICE);
         const plxChar = await plxService.getCharacteristic(UUIDS.PLX_CONTINUOUS_CHAR);
         await plxChar.startNotifications();
         plxChar.addEventListener('characteristicvaluechanged', e => {
-          const dv = e.target.value;
-          if (el('chkRawHex').checked) log(`Nonin [PLX]: ${bufferToHex(dv)}`);
-          const parsed = parseStandardPLX(dv);
-          if (parsed) handleNoninReading(parsed, 'Bluetooth SIG PLX (0x1822)');
+          if (el('chkRawHex').checked) log(`Nonin [PLX]: ${bufferToHex(e.target.value)}`);
+          const parsed = parseStandardPLX(e.target.value);
+          if (parsed) handleNoninReading(parsed, 'Bluetooth SIG PLX');
         });
-        connectedProtocol = 'Bluetooth SIG PLX (0x1822)';
+        protoLabel = 'Bluetooth SIG PLX';
       } catch {
-        // 2) Fallback to Nonin Proprietary Continuous Oximetry Service
         const noninService = await server.getPrimaryService(UUIDS.NONIN_SERVICE);
         const noninChar = await noninService.getCharacteristic(UUIDS.NONIN_CONTINUOUS_CHAR);
         await noninChar.startNotifications();
         noninChar.addEventListener('characteristicvaluechanged', e => {
-          const dv = e.target.value;
-          if (el('chkRawHex').checked) log(`Nonin [Prop]: ${bufferToHex(dv)}`);
-          const parsed = parseNoninProprietary(dv);
+          if (el('chkRawHex').checked) log(`Nonin [Prop]: ${bufferToHex(e.target.value)}`);
+          const parsed = parseNoninProprietary(e.target.value);
           if (parsed) handleNoninReading(parsed, 'Nonin Proprietary BLE');
         });
-        connectedProtocol = 'Nonin Proprietary BLE';
+        protoLabel = 'Nonin Proprietary BLE';
       }
 
-      el('noninStatus').textContent = `Connected (${device.name || 'Nonin'})`;
-      el('noninStatus').classList.add('ok');
-      el('btnDisconnectNonin').disabled = false;
-      log(`Nonin connected via ${connectedProtocol}.`);
+      updateNoninBadges(true, `Connected (${device.name || 'WristOx'})`);
+      el('p1NoninMeta').textContent = `Protocol: ${protoLabel}`;
+      log(`Nonin connected via ${protoLabel}.`);
     } catch (err) {
       log(`Nonin connection error: ${err.message}`);
     }
   }
 
-  // ===== BLE Connection: Polar H10 =====
   async function connectPolar() {
     if (!navigator.bluetooth) return;
     try {
@@ -569,9 +1253,7 @@
       state.polarDevice = device;
 
       device.addEventListener('gattserverdisconnected', () => {
-        el('polarStatus').textContent = 'Disconnected';
-        el('polarStatus').classList.remove('ok');
-        el('btnDisconnectPolar').disabled = true;
+        updatePolarBadges(false, 'Disconnected');
         log('Polar H10 disconnected.');
       });
 
@@ -580,20 +1262,106 @@
       const hrChar = await hrService.getCharacteristic(UUIDS.HEART_RATE_CHAR);
       await hrChar.startNotifications();
       hrChar.addEventListener('characteristicvaluechanged', e => {
-        const parsed = parsePolarHR(e.target.value);
-        handlePolarReading(parsed);
+        handlePolarReading(parsePolarHR(e.target.value));
       });
 
-      el('polarStatus').textContent = `Connected (${device.name || 'Polar H10'})`;
-      el('polarStatus').classList.add('ok');
-      el('btnDisconnectPolar').disabled = false;
-      log('Polar H10 connected (HR + R-R streaming).');
+      updatePolarBadges(true, `Connected (${device.name || 'Polar H10'})`);
+      log('Polar H10 connected (HR + R-R active).');
     } catch (err) {
       log(`Polar connection error: ${err.message}`);
     }
   }
 
-  // ===== Lightweight Native Canvas Charts =====
+  el('btnConnectNonin').addEventListener('click', connectNonin);
+  el('btnDisconnectNonin').addEventListener('click', () => state.noninDevice?.gatt?.disconnect());
+  el('btnConnectPolar').addEventListener('click', connectPolar);
+  el('btnDisconnectPolar').addEventListener('click', () => state.polarDevice?.gatt?.disconnect());
+
+  // =========================================================================
+  // DATA INGESTION & LIVE DISPLAY
+  // =========================================================================
+  function pushHistory(arr, val, maxLen = 120) {
+    if (val === null || Number.isNaN(val)) return;
+    arr.push(val);
+    if (arr.length > maxLen) arr.shift();
+  }
+
+  function appendRow(source, overrides = {}, forcedTimeMs = null) {
+    const isEvent = source === 'event';
+    if (!state.recording && !isEvent) return;
+
+    const tsMs = forcedTimeMs ?? Date.now();
+    const elapsedS = state.recStartMs ? ((tsMs - state.recStartMs) / 1000).toFixed(3) : '';
+    const info = getSessionInfo();
+
+    state.rows.push({
+      iso_utc: new Date(tsMs).toISOString(),
+      unix_ms: tsMs,
+      elapsed_s: elapsedS,
+      experimenter: info.experimenter,
+      participant_id: info.participantId,
+      day_session: info.daySession,
+      protocol: info.protocol,
+      wristox_site: state.wristoxSite,
+      source,
+      nonin_spo2_pct: overrides.spo2 ?? '',
+      nonin_pr_bpm: overrides.noninHr ?? '',
+      nonin_status: overrides.noninStatus ?? '',
+      polar_hr_bpm: overrides.polarHr ?? '',
+      polar_rr_ms: overrides.polarRr ?? '',
+      event_name: overrides.eventName ?? ''
+    });
+    updateStreamStats();
+  }
+
+  function handleNoninReading(parsed, protoLabel) {
+    const spo2Text = parsed.spo2 !== null ? parsed.spo2 : '--';
+    const hrText = parsed.pr !== null ? parsed.pr : '--';
+
+    el('p1Spo2').textContent = spo2Text;
+    el('p1NoninHr').textContent = hrText;
+    el('p3Spo2').textContent = spo2Text;
+    el('p3NoninHr').textContent = hrText;
+    el('p1NoninMeta').textContent = `${protoLabel} | ${parsed.status}`;
+
+    pushHistory(state.history.spo2, parsed.spo2);
+    pushHistory(state.history.noninHr, parsed.pr);
+    if (state.activePage === 'page3') drawNoninChart();
+
+    appendRow('nonin', {
+      spo2: parsed.spo2 ?? '',
+      noninHr: parsed.pr ?? '',
+      noninStatus: parsed.status
+    });
+  }
+
+  function handlePolarReading({ hr, rrList }) {
+    const hrText = hr ?? '--';
+    el('p1PolarHr').textContent = hrText;
+    el('p3PolarHr').textContent = hrText;
+    pushHistory(state.history.polarHr, hr);
+
+    if (rrList.length > 0) {
+      const lastRr = rrList[rrList.length - 1];
+      const rrText = lastRr.toFixed(1);
+      el('p1Rr').textContent = rrText;
+      el('p3Rr').textContent = rrText;
+      el('p1PolarMeta').textContent = `Recent R-R: ${rrList.map(v => v.toFixed(0) + ' ms').join(', ')}`;
+
+      rrList.forEach(rrMs => {
+        pushHistory(state.history.rr, rrMs);
+        appendRow('polar', { polarHr: hr, polarRr: rrMs });
+      });
+    } else {
+      appendRow('polar', { polarHr: hr, polarRr: '' });
+    }
+
+    if (state.activePage === 'page3') drawPolarChart();
+  }
+
+  // =========================================================================
+  // LIVE CANVAS CHARTS (PAGE 3)
+  // =========================================================================
   function drawSeriesChart(canvasId, seriesList) {
     const canvas = el(canvasId);
     const ctx = canvas.getContext('2d');
@@ -601,7 +1369,7 @@
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle gridlines
+    // Grid lines
     ctx.strokeStyle = 'rgba(255,255,255,0.06)';
     ctx.lineWidth = 1;
     for (let i = 1; i < 4; i++) {
@@ -609,7 +1377,11 @@
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
 
-    seriesList.forEach(({ data, color, min, max, label }) => {
+    seriesList.forEach(({ data, color, min, max, label, yOffset }) => {
+      ctx.fillStyle = color;
+      ctx.font = '12px sans-serif';
+      ctx.fillText(label, 10, yOffset);
+
       if (data.length < 2) return;
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
@@ -618,52 +1390,159 @@
       data.forEach((v, idx) => {
         const clamped = Math.max(min, Math.min(max, v));
         const x = idx * step;
-        const y = h - ((clamped - min) / (max - min)) * (h - 20) - 10;
+        const y = h - ((clamped - min) / (max - min)) * (h - 28) - 10;
         if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
-
-      // Legend label
-      ctx.fillStyle = color;
-      ctx.font = '11px sans-serif';
-      ctx.fillText(label, 8, label.yOffset);
     });
   }
 
   function drawNoninChart() {
     drawSeriesChart('chartNonin', [
-      { data: state.history.spo2, color: '#58a6ff', min: 70, max: 100, label: Object.assign('SpO2 (70–100%)', { yOffset: 16 }) },
-      { data: state.history.noninHr, color: '#3fb950', min: 40, max: 180, label: Object.assign('PR (40–180 bpm)', { yOffset: 30 }) }
+      { data: state.history.spo2, color: '#58a6ff', min: 70, max: 100, label: 'SpO2 (70–100%)', yOffset: 16 },
+      { data: state.history.noninHr, color: '#3fb950', min: 40, max: 190, label: 'HR (40–190 bpm)', yOffset: 32 }
     ]);
   }
 
   function drawPolarChart() {
     drawSeriesChart('chartPolar', [
-      { data: state.history.polarHr, color: '#f85149', min: 40, max: 190, label: Object.assign('HR (40–190 bpm)', { yOffset: 16 }) },
-      { data: state.history.rr, color: '#bc8cff', min: 350, max: 1200, label: Object.assign('R-R (350–1200 ms)', { yOffset: 30 }) }
+      { data: state.history.polarHr, color: '#f85149', min: 40, max: 190, label: 'HR (40–190 bpm)', yOffset: 16 },
+      { data: state.history.rr, color: '#bc8cff', min: 350, max: 1200, label: 'R-R (350–1200 ms)', yOffset: 32 }
     ]);
   }
 
-  // ===== Recording, Markers, & CSV Export =====
+  // =========================================================================
+  // EVENT MARKING (EXACT TIME CAPTURED ON BUTTON CLICK OR F4)
+  // =========================================================================
+  function triggerEventCapture() {
+    // Prevent overwriting a pending capture if modal is already open
+    if (state.pendingEvent) return;
+
+    // 1) IMMEDIATELY capture exact timestamp before modal opens
+    const capturedMs = Date.now();
+    const capturedDate = new Date(capturedMs);
+    const localTimeStr = capturedDate.toTimeString().slice(0, 8) + '.' + String(capturedDate.getMilliseconds()).padStart(3, '0');
+    const elapsedS = state.recStartMs ? ((capturedMs - state.recStartMs) / 1000).toFixed(3) : null;
+
+    state.pendingEvent = { capturedMs, localTimeStr, elapsedS };
+
+    // 2) Display locked timestamp in prompt window
+    el('eventCapturedTimeDisplay').textContent = elapsedS !== null
+      ? `${localTimeStr}  (Elapsed: ${elapsedS} s)`
+      : `${localTimeStr}  (UTC: ${capturedDate.toISOString()})`;
+    el('eventNotRecNotice').style.display = state.recording ? 'none' : 'block';
+
+    // 3) Open Event Name window and auto-focus input
+    el('eventNameInput').value = '';
+    el('eventModal').classList.add('open');
+    setTimeout(() => el('eventNameInput').focus(), 20);
+  }
+
+  function closeEventModal() {
+    state.pendingEvent = null;
+    el('eventModal').classList.remove('open');
+  }
+
+  function savePendingEvent() {
+    if (!state.pendingEvent) return;
+    const name = el('eventNameInput').value.trim() || `Event_${state.events.length + 1}`;
+    const { capturedMs, localTimeStr, elapsedS } = state.pendingEvent;
+
+    state.events.push({
+      index: state.events.length + 1,
+      name,
+      localTimeStr,
+      elapsedS: elapsedS ?? '—'
+    });
+
+    // Save into CSV dataset using the EXACT captured timestamp
+    appendRow('event', { eventName: name }, capturedMs);
+    renderEventTable();
+    log(`Event logged "${name}" @ ${localTimeStr}`);
+    closeEventModal();
+  }
+
+  function renderEventTable() {
+    const tbody = el('eventTableBody');
+    if (state.events.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted); text-align:center;">No events recorded yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.events.slice().reverse().map(ev => `
+      <tr>
+        <td>${ev.index}</td>
+        <td><strong>${escapeHtml(ev.name)}</strong></td>
+        <td class="mono">${escapeHtml(ev.localTimeStr)}</td>
+        <td class="mono">${escapeHtml(ev.elapsedS)}</td>
+      </tr>
+    `).join('');
+  }
+
+  el('btnEvent').addEventListener('click', triggerEventCapture);
+  el('btnSaveEvent').addEventListener('click', savePendingEvent);
+  el('btnCancelEvent').addEventListener('click', closeEventModal);
+  el('btnCancelEventX').addEventListener('click', closeEventModal);
+
+  // Keyboard shortcuts: F4 on Page 3 triggers event; Enter/Esc inside Event Modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F4' && !e.repeat) {
+      if (state.activePage === 'page3' && !el('settingsModal').classList.contains('open')) {
+        e.preventDefault();
+        triggerEventCapture();
+      }
+      return;
+    }
+    if (el('eventModal').classList.contains('open')) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        savePendingEvent();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeEventModal();
+      }
+    } else if (el('settingsModal').classList.contains('open') && e.key === 'Escape') {
+      closeSettings();
+    }
+  });
+
+  // =========================================================================
+  // RECORDING, WAKE LOCK & CSV EXPORT
+  // =========================================================================
+  async function requestWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      state.wakeLock = await navigator.wakeLock.request('screen');
+      state.wakeLock.addEventListener('release', updateStreamStats);
+    } catch { /* optional */ }
+    updateStreamStats();
+  }
+
+  async function releaseWakeLock() {
+    if (state.wakeLock) {
+      try { await state.wakeLock.release(); } catch {}
+      state.wakeLock = null;
+    }
+    updateStreamStats();
+  }
+
   function formatDuration(ms) {
     const s = Math.floor(ms / 1000);
-    const mm = String(Math.floor(s / 60)).padStart(2, '0');
-    const ss = String(s % 60).padStart(2, '0');
-    return `${mm}:${ss}`;
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  function updateStats() {
+  function updateStreamStats() {
     const elapsed = state.recording && state.recStartMs ? formatDuration(Date.now() - state.recStartMs) : '00:00';
     const wl = state.wakeLock ? 'On' : 'Off';
-    el('sessionStats').textContent = `Elapsed: ${elapsed} | Samples logged: ${state.rows.length} | Screen Wake Lock: ${wl}`;
+    el('streamStats').textContent =
+      `Elapsed: ${elapsed} | Logged rows: ${state.rows.length} | Events: ${state.events.length} | Screen Wake Lock: ${wl}`;
     el('btnExport').textContent = `Download CSV (${state.rows.length} rows)`;
     el('btnExport').disabled = state.rows.length === 0;
-    el('btnClear').disabled = state.rows.length === 0;
+    el('btnClear').disabled = state.rows.length === 0 && state.events.length === 0;
   }
 
-  setInterval(() => { if (state.recording) updateStats(); }, 1000);
+  setInterval(() => { if (state.recording) updateStreamStats(); }, 1000);
 
-  function toggleRecording() {
+  el('btnRecord').addEventListener('click', () => {
     if (!state.recording) {
       state.recording = true;
       state.recStartMs = state.recStartMs || Date.now();
@@ -673,7 +1552,7 @@
       el('recBadge').textContent = '● Recording';
       el('recBadge').classList.add('rec');
       requestWakeLock();
-      log(`Recording started for ${el('participantId').value.trim() || 'UNSPECIFIED'}.`);
+      log('Recording started.');
     } else {
       state.recording = false;
       el('btnRecord').textContent = 'Resume Recording';
@@ -682,91 +1561,96 @@
       el('recBadge').textContent = 'Paused';
       el('recBadge').classList.remove('rec');
       releaseWakeLock();
-      log(`Recording paused (${state.rows.length} rows buffered).`);
+      log(`Recording paused (${state.rows.length} rows).`);
     }
-    updateStats();
-  }
+    updateStreamStats();
+  });
 
   function csvEscape(v) {
-    const str = String(v ?? '');
-    return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    const s = String(v ?? '');
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   }
 
-  function exportCSV() {
+  el('btnExport').addEventListener('click', () => {
     if (state.rows.length === 0) return;
+
     const headers = [
-      'iso_utc', 'unix_ms', 'elapsed_s', 'participant_id', 'source',
-      'nonin_spo2_pct', 'nonin_pr_bpm', 'nonin_status',
-      'polar_hr_bpm', 'polar_rr_ms', 'event_marker'
+      'iso_utc', 'unix_ms', 'elapsed_s',
+      'experimenter', 'participant_id', 'day_session', 'protocol', 'wristox_site',
+      'source', 'nonin_spo2_pct', 'nonin_pr_bpm', 'nonin_status',
+      'polar_hr_bpm', 'polar_rr_ms', 'event_name'
     ];
+
+    // Sort chronologically so named events appear at their exact trigger millisecond
+    const sorted = state.rows.slice().sort((a, b) => a.unix_ms - b.unix_ms);
     const lines = [headers.join(',')];
-    for (const r of state.rows) {
+    for (const r of sorted) {
       lines.push(headers.map(h => csvEscape(r[h])).join(','));
     }
+
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const pid = (el('participantId').value.trim() || 'session').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const info = getSessionInfo();
+    const pid = (info.participantId || 'session').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const sess = (info.daySession || '').replace(/[^a-zA-Z0-9_-]/g, '_');
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
     a.href = url;
-    a.download = `${pid}_nonin_polar_${stamp}.csv`;
+    a.download = `${pid}${sess ? '_' + sess : ''}_${stamp}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    log(`Exported ${state.rows.length} rows to CSV.`);
-  }
+    log(`CSV exported (${sorted.length} rows).`);
+  });
 
-  // ===== Simulation Mode (for testing without sensors) =====
-  function toggleSimulation() {
+  el('btnClear').addEventListener('click', () => {
+    if (!confirm('Clear all recorded sensor rows and events?')) return;
+    state.rows = [];
+    state.events = [];
+    state.recStartMs = state.recording ? Date.now() : null;
+    renderEventTable();
+    updateStreamStats();
+    log('Recorded data and events cleared.');
+  });
+
+  // =========================================================================
+  // SIMULATOR (FOR TESTING UI & WORKFLOW WITHOUT SENSORS)
+  // =========================================================================
+  el('btnSimulate').addEventListener('click', () => {
     if (state.simTimer) {
       clearInterval(state.simTimer);
       state.simTimer = null;
-      el('btnSimulate').textContent = 'Simulate Data';
+      el('btnSimulate').textContent = 'Simulate Sensors (Test Mode)';
+      if (!state.noninServer) updateNoninBadges(false, 'Disconnected');
+      if (!state.polarDevice?.gatt?.connected) updatePolarBadges(false, 'Disconnected');
       log('Simulation stopped.');
       return;
     }
+
     el('btnSimulate').textContent = 'Stop Simulation';
-    log('Simulation running at 1 Hz (test mode).');
+    if (!state.noninServer) updateNoninBadges(true, 'Simulated');
+    if (!state.polarDevice?.gatt?.connected) updatePolarBadges(true, 'Simulated');
+    log('Simulator running (1 Hz).');
+
     state.simTimer = setInterval(() => {
       const spo2 = Math.round(97 + (Math.random() * 2 - 1));
-      const hr = Math.round(72 + Math.sin(Date.now() / 5000) * 6 + (Math.random() * 2 - 1));
-      const rr1 = Number(((60000 / hr) + (Math.random() * 30 - 15)).toFixed(2));
+      const hr = Math.round(70 + Math.sin(Date.now() / 5000) * 6 + (Math.random() * 2 - 1));
+      const rr = Number(((60000 / hr) + (Math.random() * 30 - 15)).toFixed(2));
       handleNoninReading({ spo2, pr: hr, status: 'SIMULATED' }, 'Simulator');
-      handlePolarReading({ hr, rrList: [rr1] });
+      handlePolarReading({ hr, rrList: [rr] });
     }, 1000);
-  }
-
-  // ===== Event Listeners =====
-  el('btnConnectNonin').addEventListener('click', connectNonin);
-  el('btnDisconnectNonin').addEventListener('click', () => state.noninDevice?.gatt?.disconnect());
-  el('btnConnectPolar').addEventListener('click', connectPolar);
-  el('btnDisconnectPolar').addEventListener('click', () => state.polarDevice?.gatt?.disconnect());
-  el('btnRecord').addEventListener('click', toggleRecording);
-  el('btnExport').addEventListener('click', exportCSV);
-  el('btnSimulate').addEventListener('click', toggleSimulation);
-  el('btnClearLog').addEventListener('click', () => { logBox.textContent = ''; });
-
-  el('btnClear').addEventListener('click', () => {
-    if (!confirm('Clear all recorded rows?')) return;
-    state.rows = [];
-    state.recStartMs = state.recording ? Date.now() : null;
-    updateStats();
-    log('Recorded dataset cleared.');
   });
 
-  el('btnMarker').addEventListener('click', () => {
-    const label = el('markerText').value.trim() || 'MARKER';
-    if (!state.recording) {
-      log(`Note: Marker "${label}" not saved because recording is not active.`);
-      return;
-    }
-    appendRow('marker', { marker: label });
-    el('markerText').value = '';
-    log(`Logged event marker: "${label}"`);
-  });
+  el('btnClearLog').addEventListener('click', () => { el('logBox').textContent = ''; });
 
-  log('Ready. Click "Simulate Data" to test, or connect your Nonin & Polar sensors.');
+  // =========================================================================
+  // INIT
+  // =========================================================================
+  renderProtocols();
+  updateSessionSummary();
+  updateStreamStats();
+  log('Ready. Open Settings to connect WristOx & Polar H10, or start Test Mode.');
 })();
 </script>
 </body>
